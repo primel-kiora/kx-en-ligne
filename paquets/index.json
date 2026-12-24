@@ -1,0 +1,9 @@
+{
+ "paquets": {
+  "geometrie": {
+   "version": "1.0.0",
+   "description": "Aires, périmètres et distances : cercle, rectangle, triangle, points",
+   "archive": "geometrie-1.0.0.zip"
+  }
+ }
+}

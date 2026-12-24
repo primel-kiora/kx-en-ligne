@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K(x) en ligne : programmer en français</title>
+<meta name="description" content="Écris et lance des programmes en K(x), un langage de programmation en français, directement dans ton navigateur.">
+<style>
+:root { --fond: #f6f7f9; --carte: #fff; --bord: #d9dde3; --texte: #1f2328; --doux: #667085;
+        --accent: #1e66d0; --mot: #a626a4; --txt: #50a14f; --nb: #c18401; --com: #8a94a3;
+        --fn: #0b7bb5; --cst: #d6483c; --code-fond: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #16181d; --carte: #1e2128; --bord: #343a46; --texte: #e6e8eb; --doux: #9aa3b2;
+          --accent: #5b9cf5; --mot: #d18bf5; --txt: #8fd18a; --nb: #e7b65c; --com: #7f8796;
+          --fn: #63c3f0; --cst: #f28b82; --code-fond: #1a1d23; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.4 system-ui, "Segoe UI", sans-serif; background: var(--fond); color: var(--texte);
+       height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .6rem 1rem;
+         border-bottom: 1px solid var(--bord); background: var(--carte); }
+header h1 { font-size: 1.05rem; margin: 0 .6rem 0 0; }
+#etat { color: var(--doux); margin-right: auto; font-size: .9rem; }
+button, select { font: inherit; padding: .35rem .8rem; border-radius: 7px; border: 1px solid var(--bord);
+                 background: var(--carte); color: var(--texte); cursor: pointer; }
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.arreter { background: var(--cst); border-color: var(--cst); color: #fff; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 0; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 3fr 2fr; } }
+.zone { position: relative; min-height: 0; border-right: 1px solid var(--bord); background: var(--code-fond); }
+.code { position: absolute; inset: 0; display: flex; overflow: hidden; }
+.numeros { padding: 12px 8px 12px 0; min-width: 3.2em; text-align: right; color: var(--doux);
+           user-select: none; font: 15px/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre;
+           border-right: 1px solid var(--bord); overflow: hidden; }
+.edition { position: relative; flex: 1; }
+.edition pre, .edition textarea { position: absolute; inset: 0; margin: 0; padding: 12px;
+           font: 15px/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre; tab-size: 4;
+           overflow: auto; border: 0; }
+.edition pre { pointer-events: none; color: var(--texte); }
+.edition textarea { background: transparent; color: transparent; caret-color: var(--texte);
+                    resize: none; outline: none; }
+.mot { color: var(--mot); font-weight: 600; } .txt { color: var(--txt); } .nb { color: var(--nb); }
+.com { color: var(--com); font-style: italic; } .fn { color: var(--fn); } .cst { color: var(--cst); }
+aside { display: flex; flex-direction: column; min-height: 0; }
+aside label { padding: .5rem 1rem .2rem; color: var(--doux); font-size: .85rem; }
+#entrees { margin: 0 1rem; height: 4.5em; resize: vertical; font: 14px Consolas, monospace;
+           border: 1px solid var(--bord); border-radius: 6px; padding: .4rem; background: var(--carte); color: var(--texte); }
+#resultat { flex: 1; margin: .2rem 1rem 1rem; padding: .7rem; overflow: auto; white-space: pre-wrap;
+            font: 14px/1.45 Consolas, monospace; background: var(--carte); border: 1px solid var(--bord);
+            border-radius: 8px; }
+#resultat .erreur { color: var(--cst); } #resultat .info { color: var(--doux); }
+footer { padding: .3rem 1rem; font-size: .8rem; color: var(--doux); border-top: 1px solid var(--bord);
+         background: var(--carte); }
+</style>
+</head>
+<body>
+<header>
+  <h1>K(x) <span id="version" style="font-weight:400;color:var(--doux)"></span></h1>
+  <span id="etat">Chargement de K(x)… (la première fois, environ 10 Mo)</span>
+  <select id="exemples" title="Ouvrir un exemple"><option value="">Exemples…</option></select>
+  <button id="b-raconter" title="Raconter le programme en français" disabled>Raconter</button>
+  <button id="b-verifier" title="Conseils de style" disabled>Vérifier</button>
+  <button id="b-formater" title="Remettre en forme" disabled>Formater</button>
+  <button id="b-partager" title="Copier un lien vers ce programme">Partager</button>
+  <button id="b-lancer" class="principal" title="Ctrl+Entrée" disabled>▶ Lancer</button>
+</header>
+<main>
+  <div class="zone"><div class="code">
+    <div class="numeros" id="numeros">1</div>
+    <div class="edition"><pre id="couleurs" aria-hidden="true"></pre>
+      <textarea id="editeur" spellcheck="false" autocapitalize="off" autocomplete="off"
+                aria-label="Code K(x)"></textarea></div>
+  </div></div>
+  <aside>
+    <label for="entrees">Entrées : les réponses aux entrée(...), une par ligne</label>
+    <textarea id="entrees" spellcheck="false"></textarea>
+    <label>Résultat</label>
+    <div id="resultat" aria-live="polite"><span class="info">Écris ton programme, puis clique sur « Lancer » (ou Ctrl+Entrée).</span></div>
+  </aside>
+</main>
+<footer>K(x) tourne entièrement dans ton navigateur : ton code n'est envoyé nulle part.
+  Les fenêtres, les jeux et le réseau demandent d'installer K(x) sur un ordinateur.</footer>
+<script>
+"use strict";
+const ed = document.getElementById("editeur"), coul = document.getElementById("couleurs"),
+      num = document.getElementById("numeros"), res = document.getElementById("resultat"),
+      etat = document.getElementById("etat"), entreesZone = document.getElementById("entrees"),
+      boutonLancer = document.getElementById("b-lancer");
+let exempleOuvert = null;
+
+// ---------- Coloration ----------
+const MOTS = new Set(("variable constante afficher si sinon fin tant que pour dans répéter repeter fois arrêter "
+  + "arreter continuer fonction répondre repondre classe hérite herite essayer attraper finalement lever "
+  + "importer depuis et ou non est un une donne de chaque entre par").split(" "));
+const CST = new Set(["vrai", "faux", "rien", "soi", "parent"]);
+const FN = new Set(("entrée entree sortie nombre texte liste ensemble intervalle longueur coller pousser "
+  + "retirer gauche droite milieu inverser trier découper decouper remplacer majuscules minuscules contient "
+  + "filtrer transformer ajouter multiplier diviser").split(" "));
+function echapper(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function colorer(code) {
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"?)|(\d+(?:\.\d+)?)|([\p{L}_][\p{L}\p{N}_]*)/gu;
+  let html = "", dernier = 0, m;
+  while ((m = re.exec(code))) {
+    html += echapper(code.slice(dernier, m.index));
+    const t = echapper(m[0]);
+    if (m[1]) html += `<span class="com">${t}</span>`;
+    else if (m[2]) html += `<span class="txt">${t}</span>`;
+    else if (m[3]) html += `<span class="nb">${t}</span>`;
+    else if (MOTS.has(m[4])) html += `<span class="mot">${t}</span>`;
+    else if (CST.has(m[4])) html += `<span class="cst">${t}</span>`;
+    else if (FN.has(m[4])) html += `<span class="fn">${t}</span>`;
+    else html += t;
+    dernier = re.lastIndex;
+  }
+  return html + echapper(code.slice(dernier)) + "\n";
+}
+function rafraichir() {
+  coul.innerHTML = colorer(ed.value);
+  num.textContent = Array.from({length: ed.value.split("\n").length}, (_, i) => i + 1).join("\n");
+  synchroniser();
+  enregistrer();
+}
+function enregistrer() {
+  // Le code et ses entrées sont toujours gardés ensemble, pour la prochaine visite.
+  localStorage.setItem("kx-code", ed.value);
+  localStorage.setItem("kx-entrees", entreesZone.value);
+}
+function synchroniser() { coul.scrollTop = ed.scrollTop; coul.scrollLeft = ed.scrollLeft; num.scrollTop = ed.scrollTop; }
+ed.addEventListener("input", () => { exempleOuvert = null; rafraichir(); });
+ed.addEventListener("scroll", synchroniser);
+entreesZone.addEventListener("input", enregistrer);
+
+const OUVRE = /^\s*(si|sinon|tant que|pour|répéter|repeter|essayer|attraper|finalement|classe|fonction\s+[\p{L}_])/u;
+ed.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (!boutonLancer.disabled) lancer(); return; }
+  if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "    "); return; }
+  if (e.key === "Enter") {
+    const debut = ed.value.lastIndexOf("\n", ed.selectionStart - 1) + 1;
+    const ligne = ed.value.slice(debut, ed.selectionStart);
+    let retrait = ligne.match(/^ */)[0];
+    if (OUVRE.test(ligne)) retrait += "    ";
+    e.preventDefault();
+    document.execCommand("insertText", false, "\n" + retrait);
+  }
+});
+
+// ---------- Résultat ----------
+function afficher(morceaux) {
+  res.innerHTML = morceaux.map(([classe, texte]) =>
+    classe ? `<span class="${classe}">${echapper(texte)}</span>` : echapper(texte)).join("");
+}
+function ajouter(texte, classe) {
+  const s = document.createElement("span");
+  if (classe) s.className = classe;
+  s.textContent = texte;
+  res.append(s);
+  res.scrollTop = res.scrollHeight;
+}
+
+// ---------- Le fil d'exécution (Pyodide) ----------
+let travailleur, attentes = new Map(), numero = 0, pret = false, enCours = null;
+function boutons(actif) {
+  for (const id of ["b-raconter", "b-verifier", "b-formater"]) document.getElementById(id).disabled = !actif;
+  boutonLancer.disabled = !actif && !enCours;
+}
+function demarrer() {
+  pret = false; boutons(false);
+  travailleur = new Worker("worker.js", { type: "module" });
+  travailleur.onerror = (e) => {
+    etat.textContent = "K(x) n'a pas pu se charger.";
+    afficher([["erreur", "Impossible de démarrer K(x) dans ce navigateur" + (e.message ? " : " + e.message : "") +
+               ".\nUtilise une version récente de Chrome, Edge, Firefox ou Safari, puis recharge la page."]]);
+  };
+  travailleur.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "pret") {
+      pret = true; document.getElementById("version").textContent = m.version;
+      etat.textContent = "Prêt. K(x) tourne dans ton navigateur."; boutons(true);
+    } else if (m.type === "erreur_chargement") {
+      etat.textContent = "K(x) n'a pas pu se charger.";
+      afficher([["erreur", "Impossible de charger K(x) : " + m.message + "\nVérifie ta connexion à internet, puis recharge la page."]]);
+    } else if (m.type === "ligne") {
+      ajouter(m.texte + (m.retour ? "\n" : ""));
+    } else if (m.type === "fin") {
+      const rappel = attentes.get(m.id); attentes.delete(m.id);
+      if (rappel) rappel(m.resultat);
+    }
+  };
+}
+function demander(action, donnees) {
+  return new Promise((ok) => {
+    const id = ++numero;
+    attentes.set(id, ok);
+    travailleur.postMessage({ id, action, ...donnees });
+  });
+}
+
+async function lancer() {
+  if (enCours) {             // « Arrêter » : on coupe le fil et on en démarre un nouveau.
+    travailleur.terminate(); attentes.clear(); enCours = null;
+    boutonLancer.textContent = "▶ Lancer"; boutonLancer.className = "principal";
+    ajouter("\n— programme arrêté.", "info");
+    etat.textContent = "Rechargement de K(x)…";
+    demarrer();
+    return;
+  }
+  res.textContent = "";
+  enCours = true;
+  boutonLancer.textContent = "■ Arrêter"; boutonLancer.className = "arreter";
+  boutons(false); boutonLancer.disabled = false;
+  const r = await demander("lancer", { code: ed.value, entrees: entreesZone.value,
+                                       nom: exempleOuvert || "programme.kx" });
+  enCours = null;
+  boutonLancer.textContent = "▶ Lancer"; boutonLancer.className = "principal";
+  boutons(true);
+  if (r.erreurs) ajouter((res.textContent && !res.textContent.endsWith("\n") ? "\n" : "") + r.erreurs + "\n", "erreur");
+  for (const image of r.images || []) {     // graphiques enregistrés en .svg : on les montre
+    const titre = document.createElement("div");
+    titre.className = "info"; titre.textContent = `\nImage ${image.nom} :`;
+    const img = document.createElement("img");
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(image.svg);
+    img.alt = "Graphique " + image.nom;
+    img.style.cssText = "display:block;max-width:100%;margin:.4rem 0;border-radius:6px;border:1px solid var(--bord)";
+    res.append(titre, img);
+  }
+  ajouter(`— terminé en ${r.duree} s` + (r.code > 0 ? " (avec une erreur)" : ""), "info");
+}
+boutonLancer.onclick = lancer;
+document.getElementById("b-formater").onclick = async () => {
+  const r = await demander("formater", { code: ed.value });
+  if (r.erreur) { afficher([["erreur", r.erreur]]); return; }
+  ed.focus(); ed.select(); document.execCommand("insertText", false, r.code);
+  afficher([["info", "Code remis en forme."]]);
+};
+document.getElementById("b-verifier").onclick = async () => {
+  const r = await demander("vérifier", { code: ed.value });
+  if (r.erreur) { afficher([["erreur", r.erreur]]); return; }
+  if (!r.conseils.length) { afficher([["info", "Aucun conseil : bravo !"]]); return; }
+  afficher(r.conseils.map(c => ["", `Ligne ${c.ligne} : ${c.message}` + (c.astuce ? `\n    Astuce : ${c.astuce}` : "") + "\n"]));
+};
+document.getElementById("b-raconter").onclick = async () => {
+  const r = await demander("raconter", { code: ed.value, nom: exempleOuvert });
+  afficher(r.erreur ? [["erreur", r.erreur]] : [["", r.recit]]);
+};
+
+// ---------- Partager : le programme est compressé dans l'adresse ----------
+async function compresser(texte) {
+  const flux = new Blob([texte]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const octets = new Uint8Array(await new Response(flux).arrayBuffer());
+  let binaire = ""; for (const o of octets) binaire += String.fromCharCode(o);
+  return btoa(binaire).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function decompresser(code) {
+  const binaire = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  const octets = Uint8Array.from(binaire, c => c.charCodeAt(0));
+  const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return await new Response(flux).text();
+}
+document.getElementById("b-partager").onclick = async () => {
+  let adresse = location.href.split("#")[0] + "#code=" + await compresser(ed.value);
+  if (entreesZone.value) adresse += "&entrees=" + await compresser(entreesZone.value);
+  history.replaceState(null, "", adresse);
+  try { await navigator.clipboard.writeText(adresse); afficher([["info", "Lien copié : colle-le pour partager ce programme.\n"], ["", adresse]]); }
+  catch { afficher([["info", "Voici le lien vers ce programme :\n"], ["", adresse]]); }
+};
+
+// ---------- Exemples ----------
+const choix = document.getElementById("exemples");
+let exemples = [];
+choix.onchange = () => {
+  const ex = exemples.find(e => e.nom === choix.value);
+  if (!ex) return;
+  ed.value = ex.code; entreesZone.value = ex.entrees || ""; exempleOuvert = ex.nom;
+  rafraichir();
+  afficher([["info", `Exemple « ${ex.nom} » chargé. Clique sur « Lancer ».`]]);
+  choix.value = "";
+};
+
+// ---------- Démarrage ----------
+(async () => {
+  demarrer();
+  try {
+    exemples = await (await fetch("exemples.json", { cache: "no-cache" })).json();
+    for (const ex of exemples) { const o = document.createElement("option"); o.value = o.textContent = ex.nom; choix.append(o); }
+  } catch { /* pas d'exemples : ce n'est pas grave */ }
+  const parametres = new URLSearchParams(location.hash.slice(1));
+  if (parametres.get("code")) {
+    try {
+      ed.value = await decompresser(parametres.get("code"));
+      entreesZone.value = parametres.get("entrees") ? await decompresser(parametres.get("entrees")) : "";
+    } catch { ed.value = "# Ce lien est abîmé : le programme n'a pas pu être lu.\n"; }
+  } else if (localStorage.getItem("kx-code")) {
+    ed.value = localStorage.getItem("kx-code");
+    entreesZone.value = localStorage.getItem("kx-entrees") || "";
+  } else {
+    ed.value = 'variable nom = entrée("Comment tu t\'appelles ? ")\nafficher "Bonjour", nom\n\npour chaque i dans intervalle(1, 4)\n    afficher i, "×", 7, "=", i * 7\nfin\n';
+    entreesZone.value = "Awa";
+  }
+  rafraichir(); ed.focus();
+})();
+</script>
+</body>
+</html>

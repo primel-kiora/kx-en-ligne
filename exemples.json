@@ -1,0 +1,77 @@
+[
+ {
+  "nom": "age.kx",
+  "code": "# Demande l'âge et répond selon la tranche d'âge.\nvariable nom = entrée(\"Comment tu t'appelles ? \")\nvariable age = nombre(entrée(\"Quel âge as-tu ? \"))\n\nsi age >= 18\n    afficher nom, \"est majeur.\"\nsinon si age >= 12\n    afficher nom, \"est ado.\"\nsinon\n    afficher nom, \"est enfant.\"\nfin\n",
+  "entrees": "Awa\n15"
+ },
+ {
+  "nom": "analyse_ventes.kx",
+  "code": "# La spécialité de K(x) : analyser des données en quelques lignes.\nimporter données\nimporter maths\n\nvariable ventes = données.lire_csv(\"ventes.csv\")\nventes.ajouter_colonne \"montant\", fonction(l) donne l[\"quantite\"] * l[\"prix\"]\n\nafficher \"Les ventes :\"\nafficher ventes.début(3)\nafficher\n\nafficher \"Chiffre d'affaires par ville :\"\nvariable par_ville = ventes.regrouper(\"ville\", \"montant\", \"somme\").trier(\"montant_somme\", décroissant = vrai)\nafficher par_ville.graphique(\"ville\", \"montant_somme\", largeur = 30)\npar_ville.image(\"ville\", \"montant_somme\", \"ventes_par_ville.svg\", titre = \"Chiffre d'affaires par ville\")\nafficher\n\nafficher \"Produit le plus vendu :\"\nvariable par_produit = ventes.regrouper(\"produit\", \"quantite\", \"somme\").trier(\"quantite_somme\", décroissant = vrai)\nafficher par_produit.début(1)\nafficher\n\nvariable stats = ventes.statistiques(\"montant\")\nafficher \"Vente moyenne :\", maths.arrondi(stats[\"moyenne\"], 2), \"€ - la plus grosse :\", stats[\"maximum\"], \"€\"\n",
+  "entrees": ""
+ },
+ {
+  "nom": "animaux.kx",
+  "code": "# Classes, héritage et « parent ».\nclasse Animal\n    fonction créer(soi, nom)\n        soi.nom = nom\n    fin\n    fonction parler(soi)\n        afficher soi.nom + \" fait du bruit\"\n    fin\nfin\n\nclasse Chien hérite Animal\n    fonction créer(soi, nom, race = \"inconnue\")\n        parent.créer(nom)\n        soi.race = race\n    fin\n    fonction parler(soi)\n        afficher soi.nom + \" aboie\"\n    fin\nfin\n\nclasse Chat hérite Animal\n    fonction parler(soi)\n        parent.parler()\n        afficher \"... puis \" + soi.nom + \" miaule\"\n    fin\nfin\n\nvariable animaux = [Chien(\"Rex\", \"Labrador\"), Chat(\"Mina\"), Animal(\"Coco\")]\npour animal dans animaux\n    animal.parler()\nfin\n\npour animal dans animaux\n    si animal est un Chien\n        afficher animal.nom, \"est un chien de race\", animal.race\n    fin\nfin\nafficher animaux[0]\n",
+  "entrees": ""
+ },
+ {
+  "nom": "bonjour.kx",
+  "code": "# Le premier programme : dire bonjour.\nafficher \"Bonjour, le monde !\"\n",
+  "entrees": ""
+ },
+ {
+  "nom": "bonjour_nom.kx",
+  "code": "# Programme interactif : demande un nom et répond.\nvariable nom = entrée(\"Comment tu t'appelles ? \")\nafficher coller(\"Bonjour \", nom)\n",
+  "entrees": "Awa"
+ },
+ {
+  "nom": "boucles.kx",
+  "code": "# Les trois boucles de K(x), avec arrêter et continuer.\n\n# tant que : compte à rebours\nvariable n = 3\ntant que n > 0\n    afficher n\n    n = n - 1\nfin\nafficher \"Décollage !\"\n\n# répéter : sans compteur\nrépéter 2 fois\n    afficher \"Hip hip hourra !\"\nfin\n\n# pour + continuer : les nombres impairs jusqu'à 9\npour i dans intervalle(10)\n    si i % 2 == 0\n        continuer\n    fin\n    afficher i\nfin\n\n# tant que vrai + arrêter : la première puissance de 2 qui dépasse 1000\nvariable puissance = 1\ntant que vrai\n    puissance = puissance * 2\n    si puissance > 1000\n        arrêter\n    fin\nfin\nafficher \"Première puissance de 2 au-dessus de 1000 :\", puissance\n",
+  "entrees": ""
+ },
+ {
+  "nom": "boutique.kx",
+  "code": "# Importer un chapitre et utiliser ses fonctions et ses classes.\nimporter prix depuis \"chapitres/prix.kxc\"\n\nclasse Promo hérite prix.Article\n    fonction prix(soi)\n        répondre parent.prix() / 2\n    fin\nfin\n\nvariable panier = [prix.Article(\"Cahier\", 2.5), prix.Article(\"Stylo\", 1), Promo(\"Sac\", 20)]\nvariable total = 0\npour article dans panier\n    afficher article.nom, \":\", article.prix(), \"€\"\n    total = total + article.prix()\nfin\nafficher \"Total :\", total, \"€ (TVA de\", prix.TVA * 100, \"%)\"\n",
+  "entrees": ""
+ },
+ {
+  "nom": "carnet.kx",
+  "code": "# Un petit carnet d'adresses avec des dictionnaires.\nvariable carnet = [\n    {\"nom\": \"Awa\", \"ville\": \"Dakar\", \"age\": 25},\n    {\"nom\": \"Léo\", \"ville\": \"Lyon\", \"age\": 31},\n    {\"nom\": \"Inès\", \"ville\": \"Tunis\", \"age\": 19},\n]\n\nfonction presenter(personne, politesse = \"Voici\")\n    afficher politesse, personne[\"nom\"], \"de\", personne[\"ville\"]\nfin\n\n# Du plus jeune au plus âgé\ntrier carnet, clé = fonction(p) donne p[\"age\"]\npour personne dans carnet\n    presenter personne\nfin\n\n# Ajouter quelqu'un, puis compter les villes différentes\npousser carnet, {\"nom\": \"Sam\", \"ville\": \"Lyon\", \"age\": 40}\nvariable villes = ensemble()\npour personne dans carnet\n    pousser villes, personne[\"ville\"]\nfin\nafficher longueur(carnet), \"personnes,\", longueur(villes), \"villes :\", villes\npresenter carnet[-1], politesse = \"Bienvenue à\"\n",
+  "entrees": ""
+ },
+ {
+  "nom": "devinette.kx",
+  "code": "# Jeu : deviner un nombre entre 1 et 100.\nimporter aléatoire\nimporter textes\n\nvariable secret = aléatoire.entier(1, 100)\nvariable essais = 0\n\ntant que vrai\n    variable saisie = entrée(\"Ton nombre ? \")\n    si non textes.est_numérique(saisie)\n        afficher \"Écris un nombre, s'il te plaît.\"\n        continuer\n    fin\n    variable n = nombre(saisie)\n    essais = essais + 1\n    si n < secret\n        afficher \"C'est plus !\"\n    sinon si n > secret\n        afficher \"C'est moins !\"\n    sinon\n        afficher textes.formater(\"Bravo, trouvé en {} essais !\", essais)\n        arrêter\n    fin\nfin\n",
+  "entrees": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100"
+ },
+ {
+  "nom": "division.kx",
+  "code": "# Gérer les erreurs : on redemande tant que la saisie ne convient pas.\nfonction demander_diviseur()\n    tant que vrai\n        essayer\n            variable n = nombre(entrée(\"Diviser 100 par : \"))\n            afficher \"Résultat :\", 100 / n\n            répondre n\n        attraper erreur de valeur\n            afficher \"Ce n'est pas un nombre, recommence.\"\n        attraper erreur de calcul\n            afficher \"On ne peut pas diviser par 0, recommence.\"\n        fin\n    fin\nfin\n\nfonction verifier_age(age)\n    si age < 0\n        lever \"Un âge ne peut pas être négatif\"\n    fin\n    répondre age\nfin\n\ndemander_diviseur()\n\nessayer\n    verifier_age(-3)\nattraper erreur\n    afficher \"Problème :\", erreur.message\nfinalement\n    afficher \"Vérification terminée\"\nfin\n",
+  "entrees": "abc\n0\n4"
+ },
+ {
+  "nom": "factorielle.kx",
+  "code": "# Une fonction récursive : elle s'appelle elle-même.\nfonction factorielle(n)\n    si n <= 1\n        répondre 1\n    fin\n    répondre n * factorielle(n - 1)\nfin\n\nafficher factorielle(10)\n",
+  "entrees": ""
+ },
+ {
+  "nom": "lecture_fichier.kx",
+  "code": "# Lecture de fichier (exemple du cahier des charges).\nimporter fichiers\n\nvariable contenu = fichiers.lire(\"notes.txt\")\npour ligne dans découper(contenu, \"\\n\")\n    si ligne != \"\"\n        afficher ligne\n    fin\nfin\n",
+  "entrees": ""
+ },
+ {
+  "nom": "magasin_base.kx",
+  "code": "# Une base de données SQLite, puis une analyse avec la spécialité « données ».\nimporter base\n\nvariable b = base.ouvrir()     # en mémoire ; mets un nom de fichier pour la garder\nb.créer_table \"ventes\", {\"ville\": \"texte\", \"produit\": \"texte\", \"montant\": \"nombre\"}\n\nvariable ventes = [\n    [\"Lyon\", \"Cahier\", 25],\n    [\"Paris\", \"Stylo\", 30],\n    [\"Lyon\", \"Sac\", 50],\n    [\"Dakar\", \"Cahier\", 37.5],\n    [\"Paris\", \"Sac\", 75],\n    [\"Dakar\", \"Stylo\", 36],\n]\npour v dans ventes\n    b.ajouter \"ventes\", {\"ville\": v[0], \"produit\": v[1], \"montant\": v[2]}\nfin\n\nafficher \"Nombre de ventes :\", b.valeur(\"SELECT COUNT(*) FROM ventes\")\nafficher \"Ventes de plus de 35 € :\"\npour vente dans b.chercher(\"SELECT ville, montant FROM ventes WHERE montant > ? ORDER BY montant DESC\", 35)\n    afficher \" \", vente[\"ville\"], vente[\"montant\"], \"€\"\nfin\n\n# Le résultat d'une requête devient un Tableau : on le regroupe et on le dessine.\nvariable t = b.tableau(\"SELECT ville, montant FROM ventes\")\nvariable par_ville = t.regrouper(\"ville\", \"montant\", \"somme\").trier(\"montant_somme\", décroissant = vrai)\nafficher par_ville.graphique(\"ville\", \"montant_somme\", largeur = 20)\nb.fermer()\n",
+  "entrees": ""
+ },
+ {
+  "nom": "notes.kx",
+  "code": "# Listes, tri et fonctions sans nom.\nvariable notes = [12, 7, 15, 9]\ntrier notes\nafficher notes\nafficher gauche(notes, 2)\n\n# Moyenne avec une fonction\nfonction moyenne(valeurs)\n    variable total = 0\n    pour v dans valeurs\n        total = total + v\n    fin\n    répondre total / longueur(valeurs)\nfin\nafficher \"Moyenne :\", moyenne(notes)\n\n# Garder les notes d'au moins 10, puis les doubler\nvariable bonnes = filtrer(notes, fonction(n) donne n >= 10)\nafficher \"Bonnes notes :\", bonnes\nafficher \"Doublées :\", transformer(bonnes, fonction(n) donne n * 2)\n",
+  "entrees": ""
+ },
+ {
+  "nom": "table.kx",
+  "code": "# Table de multiplication de 7.\nconstante TABLE = 7\n\npour i dans intervalle(1, 11)\n    afficher TABLE, \"x\", i, \"=\", TABLE * i\nfin\n",
+  "entrees": ""
+ }
+]
